@@ -26,7 +26,6 @@ const io = new IntersectionObserver(es => es.forEach(e => {
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
 // packaging toggle + live price on every product / combo card
-const PACK = { tin: 'Eco-Friendly Tin (plastic-free)', bottle: 'Budget-Friendly Plastic Bottle' };
 document.querySelectorAll('.product').forEach(card => {
   const setMode = mode => {
     card.dataset.mode = mode;
@@ -41,61 +40,110 @@ document.querySelectorAll('.product').forEach(card => {
   card.querySelectorAll('.pk-toggle button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.pack)));
   setMode(card.dataset.tin ? 'tin' : 'bottle');
   card.querySelector('.wa').addEventListener('click', () => {
-    document.getElementById('oilSelect').value = card.dataset.oil;
-    document.querySelector('[name=pack]').value = PACK[card.dataset.mode];
-    syncPack();
+    const mode = card.dataset.mode;
+    add(card.dataset.oil, mode, 1);
+    toast(`Added ${card.dataset.oil} (${mode === 'tin' ? 'Tin' : 'Bottle'}) to your order`);
   });
 });
 
-// coconut oil is bottle-only: disable the tin option in the form
-function syncPack() {
-  const oil = document.getElementById('oilSelect').value, pack = document.querySelector('[name=pack]');
-  const tin = [...pack.options].find(o => o.value === PACK.tin);
-  tin.disabled = oil === 'Coconut Oil';
-  if (tin.disabled && pack.value === PACK.tin) pack.value = PACK.bottle;
-}
-document.getElementById('oilSelect').addEventListener('change', syncPack);
+// ---------- multi-item order ----------
+const fmt = n => '₹' + (+n).toLocaleString('en-IN');
+const MODES = { tin: '♻️ Tin', bottle: 'Bottle' };
+const LABEL = { tin: 'Tin', bottle: 'Bottle' };
+const items = [];                // one entry per product/combo, built from the cards
+const cart = {};                 // "oil|mode" -> qty
+document.querySelectorAll('.product').forEach(c => items.push({
+  oil: c.dataset.oil, combo: c.classList.contains('combo'),
+  unit: c.querySelector('.price small').textContent.replace(/^\/\s*/, '').replace('for ', ''),
+  img: c.querySelector('img.img-bottle').src,
+  tin: +c.dataset.tin || 0, bottle: +c.dataset.bottle || 0,
+  mrpTin: +c.dataset.mrpTin || 0, mrpBottle: +c.dataset.mrpBottle || 0
+}));
+const key = (oil, mode) => oil + '|' + mode;
+const find = oil => items.find(i => i.oil === oil);
 
-// ---- order summary with live total ----
-const PRICES = {};
-document.querySelectorAll('.product').forEach(c => {
-  PRICES[c.dataset.oil] = { tin: +c.dataset.tin || 0, bottle: +c.dataset.bottle || 0,
-    mrpTin: +c.dataset.mrpTin || 0, mrpBottle: +c.dataset.mrpBottle || 0,
-    unit: c.querySelector('.price small').textContent.replace(/^\/\s*/, '') };
+const box = document.getElementById('orderItems');
+function buildRows() {
+  let html = '', last = null;
+  items.forEach(it => {
+    if (it.combo !== last) { html += `<div class="og">${it.combo ? 'COMBO PACKS' : 'SINGLE OILS'}</div>`; last = it.combo; }
+    html += `<div class="oi${it.combo ? ' combo-row' : ''}"><img src="${it.img}" alt="" loading="lazy"><div><b>${it.oil}</b><small>${it.unit}</small>`;
+    ['tin', 'bottle'].forEach(m => {
+      const p = it[m], mrp = it[m === 'tin' ? 'mrpTin' : 'mrpBottle'];
+      html += `<div class="oi-line${p ? '' : ' na'}" data-oil="${it.oil}" data-mode="${m}"><span>${MODES[m]}</span><span class="pr">${p ? (mrp > p ? `<s>${fmt(mrp)}</s>` : '') + `<b>${fmt(p)}</b>` : 'Not available'}</span>
+        <span class="stepper"><button type="button" data-d="-1" aria-label="Remove one" disabled>−</button><span class="q">0</span><button type="button" data-d="1" aria-label="Add one"${p ? '' : ' disabled'}>+</button></span></div>`;
+    });
+    html += '</div></div>';
+  });
+  box.innerHTML = html;
+}
+buildRows();
+box.addEventListener('click', e => {
+  const b = e.target.closest('.stepper button'); if (!b || b.disabled) return;
+  const line = b.closest('.oi-line');
+  add(line.dataset.oil, line.dataset.mode, +b.dataset.d);
 });
-const form = document.getElementById('orderForm'), summary = document.getElementById('summary');
-const inr = n => '₹' + n.toLocaleString('en-IN');
-function calc() {
-  const oil = form.oil.value, pack = form.pack.value, qty = Math.max(1, Math.min(99, parseInt(form.qty.value) || 1));
-  const p = PRICES[oil]; if (!p || !pack) return null;
-  const mode = pack === PACK.tin ? 'tin' : 'bottle';
-  const price = p[mode], mrp = mode === 'tin' ? p.mrpTin : p.mrpBottle;
-  if (!price) return null;
-  return { oil, pack, qty, unit: p.unit, price, mrp, total: price * qty, mrpTotal: mrp * qty };
-}
-function renderSummary() {
-  const r = calc();
-  if (!r) { summary.textContent = 'Choose an oil and packaging to see your total.'; return; }
-  const save = r.mrp > r.price ? `<div class="row sv"><span>You save</span><span>${inr(r.mrpTotal - r.total)}</span></div>` : '';
-  summary.innerHTML = `<div class="row"><span>${r.oil} (${r.unit.replace('for ','')}) × ${r.qty}</span><span>${r.mrp > r.price ? '<s>' + inr(r.mrpTotal) + '</s> ' : ''}${inr(r.total)}</span></div>${save}
-    <div class="row total"><span>Estimated total</span><span>${inr(r.total)}</span></div>
-    <small>Prices may vary as per market. Final amount is confirmed on WhatsApp.</small>`;
-}
-['oil', 'pack', 'qty'].forEach(n => form[n].addEventListener('input', renderSummary));
-form.oil.addEventListener('change', () => { syncPack(); renderSummary(); });
-document.querySelectorAll('.wa').forEach(b => b.addEventListener('click', () => setTimeout(renderSummary, 0)));
-renderSummary();
 
-// order form -> WhatsApp
+function add(oil, mode, d) {
+  const k = key(oil, mode), q = Math.max(0, Math.min(99, (cart[k] || 0) + d));
+  if (q) cart[k] = q; else delete cart[k];
+  render();
+}
+function lines() {
+  const out = [];
+  items.forEach(it => ['tin', 'bottle'].forEach(m => {
+    const q = cart[key(it.oil, m)]; if (!q) return;
+    const price = it[m], mrp = it[m === 'tin' ? 'mrpTin' : 'mrpBottle'];
+    out.push({ it, m, q, price, mrp, total: price * q, mrpTotal: (mrp > price ? mrp : price) * q });
+  }));
+  return out;
+}
+const summary = document.getElementById('summary'), cartBar = document.getElementById('cartBar'), cartInfo = document.getElementById('cartInfo');
+function render() {
+  box.querySelectorAll('.oi-line').forEach(l => {
+    const q = cart[key(l.dataset.oil, l.dataset.mode)] || 0;
+    l.querySelector('.q').textContent = q; l.classList.toggle('has', q > 0);
+    l.querySelector('[data-d="-1"]').disabled = q === 0;
+    l.querySelector('[data-d="1"]').disabled = !find(l.dataset.oil)[l.dataset.mode] || q >= 99;
+  });
+  const ls = lines(), total = ls.reduce((a, l) => a + l.total, 0), mrpTotal = ls.reduce((a, l) => a + l.mrpTotal, 0);
+  const packs = ls.reduce((a, l) => a + l.q, 0);
+  if (!ls.length) { summary.innerHTML = '<span class="empty">No items yet – tap <b>+</b> above to add oils.</span>'; cartBar.hidden = true; return; }
+  summary.innerHTML = ls.map(l => `<div class="row"><span>${l.q} × ${l.it.oil} (${l.it.unit}) – ${LABEL[l.m]}</span><span>${fmt(l.total)}</span></div>`).join('')
+    + (mrpTotal > total ? `<div class="row sv"><span>You save (vs MRP)</span><span>${fmt(mrpTotal - total)}</span></div>` : '')
+    + `<div class="row total"><span>Estimated total (${packs} pack${packs > 1 ? 's' : ''})</span><span>${fmt(total)}</span></div>
+       <small>Prices may vary as per market. Final amount is confirmed on WhatsApp.</small>`;
+  cartInfo.textContent = `🛒 ${packs} pack${packs > 1 ? 's' : ''} • ${fmt(total)}`;
+  cartBar.hidden = false;
+}
+render();
+
+// hide the floating cart bar while the order section is on screen
+new IntersectionObserver(es => { es.forEach(e => cartBar.classList.toggle('away', e.isIntersecting)); }, { threshold: .1 }).observe(document.getElementById('order'));
+const st = document.createElement('style'); st.textContent = '.cartbar.away{display:none}'; document.head.appendChild(st);
+
+// small toast
+function toast(msg) {
+  let t = document.querySelector('.toast');
+  if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// send order -> WhatsApp
+const form = document.getElementById('orderForm'), errBox = document.getElementById('formErr');
 form.addEventListener('submit', e => {
   e.preventDefault();
-  const f = Object.fromEntries(new FormData(e.target)), r = calc();
-  const msg = `Hello Ayura Foods, I'm ${f.name}.\nOrder: ${f.qty} x ${f.oil} (${r ? r.unit.replace('for ', '') : ''}) in ${f.pack}.`
-    + (r ? `\nEstimated total: ${inr(r.total)} (${inr(r.price)} each${r.mrp > r.price ? ', MRP ' + inr(r.mrp) : ''})` : '')
-    + (f.city ? `\nDelivery: ${f.city}` : '')
-    + (f.address ? `\nAddress: ${f.address}` : '')
-    + (f.maplink ? `\nMy location: ${f.maplink}` : '')
-    + `\nPlease confirm availability and final price.`;
+  const ls = lines(), f = Object.fromEntries(new FormData(form));
+  if (!ls.length) { errBox.textContent = 'Please add at least one oil to your order.'; box.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (!f.name.trim()) { errBox.textContent = 'Please enter your name.'; form.name.focus(); return; }
+  if (!f.city.trim()) { errBox.textContent = 'Please enter your city / country.'; form.city.focus(); return; }
+  errBox.textContent = '';
+  const total = ls.reduce((a, l) => a + l.total, 0), mrpTotal = ls.reduce((a, l) => a + l.mrpTotal, 0);
+  const msg = `Hello Ayura Foods, I'm ${f.name.trim()}.\n\nMy order:\n`
+    + ls.map((l, i) => `${i + 1}. ${l.it.oil} (${l.it.unit}) – ${LABEL[l.m]} × ${l.q} = ${fmt(l.total)}`).join('\n')
+    + `\n\nEstimated total: ${fmt(total)}` + (mrpTotal > total ? ` (saving ${fmt(mrpTotal - total)} vs MRP)` : '')
+    + `\n\nDelivery: ${f.city.trim()}` + (f.address.trim() ? `\nAddress: ${f.address.trim()}` : '') + (f.maplink ? `\nMy location: ${f.maplink}` : '')
+    + `\n\nPlease confirm availability and final price.`;
   open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
 });
 
