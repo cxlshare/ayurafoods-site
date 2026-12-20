@@ -227,3 +227,19 @@ h1,h2,h3,.num{font-family:"Playfair Display",serif}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .oi.combo-row img{object-fit:contain;height:78px;border-radius:0}
 .order{padding-bottom:120px}
+
+/* video, learning, floating decor */
+.video-sec{background:#12231a}
+.video-sec .section-title h2{color:#fff}.video-sec .section-title p:last-child{color:#cfd8c8}.video-sec .eyebrow{color:var(--gold)}
+.video-wrap{max-width:900px;margin:auto;border:3px solid var(--gold);box-shadow:0 24px 60px rgba(0,0,0,.45);background:#000}
+.video-wrap video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.ticks.one{grid-template-columns:1fr}
+.pass{font-family:"Playfair Display",serif;font-style:italic;color:var(--green)!important;font-size:1.15rem;margin-top:16px}
+.deco{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.hero-inner,.scroll-hint{position:relative;z-index:1}
+.fl{position:absolute;display:block;opacity:.5;animation:drift 14s ease-in-out infinite}
+.fl.seed{width:var(--s);height:calc(var(--s)*1.7);background:linear-gradient(135deg,#d9b36a,#a9792f);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;transform:rotate(25deg)}
+.fl.leaf{width:var(--s);height:calc(var(--s)*1.8);background:linear-gradient(135deg,#7fbf5a,#2f7a45);border-radius:0 100% 0 100%;transform:rotate(35deg)}
+.fl.petal{width:var(--s);height:calc(var(--s)*1.5);background:linear-gradient(135deg,#f7d046,#e0a106);border-radius:50% 50% 50% 50%/80% 80% 20% 20%}
+@keyframes drift{0%,100%{translate:0 0;rotate:0deg}50%{translate:18px -26px;rotate:28deg}}
+@media(max-width:900px){.fl{opacity:.25}}
