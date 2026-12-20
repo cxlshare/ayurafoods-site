@@ -261,3 +261,13 @@ h1,h2,h3,.num{font-family:"Playfair Display",serif}
 .consent{display:flex;gap:10px;align-items:center;font-size:.88rem;color:var(--muted)}.consent input{width:auto}
 .form-err.dark{color:#b03a2e}
 @media(max-width:560px){.two-in{grid-template-columns:1fr}}
+
+/* reviews */
+.reviews{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;max-width:1000px;margin:auto}
+.rv{background:#fff;border:1px solid var(--line);border-top:4px solid var(--gold);box-shadow:var(--shadow);padding:26px 24px;text-align:left;display:flex;flex-direction:column;gap:10px;transition:.3s}
+.rv:hover{transform:translateY(-6px)}
+.rv .st{color:var(--gold);font-size:1.2rem;letter-spacing:2px}.rv .st i{font-style:normal;color:#d8ccb4}
+.rv q{quotes:none;color:var(--text);flex:1}
+.rv .by{font-size:.88rem;color:var(--muted)}.rv .by b{color:var(--deep)}
+.rv.invite{align-items:center;text-align:center;justify-content:center;border-top-color:var(--green);background:var(--paper);grid-column:1/-1;max-width:640px;margin:auto;width:100%}
+.rv.invite .big{font-size:2.4rem}

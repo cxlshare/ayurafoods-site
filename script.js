@@ -180,3 +180,21 @@ locBtn.addEventListener('click', () => {
     locStatus.className = 'loc-status err'; locStatus.textContent = 'Could not get your location (permission denied?). Please type your address instead.';
   }, { enableHighAccuracy: true, timeout: 15000 });
 });
+
+// customer reviews (edit reviews.js to add real ones)
+function renderReviews(list) {
+  const box = document.getElementById('reviewList');
+  const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  if (!list.length) {
+    box.innerHTML = `<article class="rv invite"><div class="big">💚</div><b>Be one of our first reviewers</b>
+      <q>Tried an Ayura oil? Tell us how it was – we read every message and share the best feedback here.</q>
+      <a class="btn green" href="#feedback">Share your feedback</a></article>`;
+    return;
+  }
+  box.innerHTML = list.map(r => {
+    const n = Math.max(1, Math.min(5, +r.rating || 5));
+    return `<article class="rv reveal show"><div class="st" aria-label="${n} out of 5">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></div>
+      <q>“${esc(r.text)}”</q><div class="by"><b>${esc(r.name)}</b>${r.city ? ', ' + esc(r.city) : ''}${r.oil ? ' • ' + esc(r.oil) : ''}</div></article>`;
+  }).join('');
+}
+renderReviews(window.AYURA_REVIEWS || []);
