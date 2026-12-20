@@ -177,3 +177,5 @@ h1,h2,h3,.num{font-family:"Playfair Display",serif}
 .price .save{display:none;background:#c0392b;color:#fff;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:999px;align-self:center}
 .price .save.on{display:inline-block}
 .pricenote{text-align:center;color:var(--muted);font-size:.88rem;max-width:640px;margin:14px auto 0}
+
+.pricetable s{color:var(--muted);font-weight:400;text-decoration-color:#c0392b}.pricetable h3 small{display:block;font:400 .78rem "DM Sans",sans-serif;color:var(--muted);margin-top:2px}
