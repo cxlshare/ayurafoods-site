@@ -31,7 +31,12 @@ document.querySelectorAll('.product').forEach(card => {
   const setMode = mode => {
     card.dataset.mode = mode;
     card.querySelectorAll('.pk-toggle button').forEach(b => b.classList.toggle('on', b.dataset.pack === mode));
-    card.querySelector('.amt').textContent = '₹' + (+card.dataset[mode]).toLocaleString('en-IN');
+    const fmt = n => '₹' + (+n).toLocaleString('en-IN');
+    const price = +card.dataset[mode], mrp = +card.dataset['mrp' + mode[0].toUpperCase() + mode.slice(1)] || 0;
+    card.querySelector('.amt').textContent = price ? fmt(price) : 'Price on WhatsApp';
+    const m = card.querySelector('.mrp'), sv = card.querySelector('.save'), on = mrp > price;
+    m.classList.toggle('on', on); sv.classList.toggle('on', on);
+    if (on) { m.textContent = 'MRP ' + fmt(mrp); sv.textContent = 'Save ' + Math.round((mrp - price) / mrp * 100) + '%'; }
   };
   card.querySelectorAll('.pk-toggle button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.pack)));
   setMode(card.dataset.tin ? 'tin' : 'bottle');

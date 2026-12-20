@@ -170,3 +170,10 @@ h1,h2,h3,.num{font-family:"Playfair Display",serif}
 .pimg.row img{flex:1 1 0;min-width:0;max-width:none;height:100%;object-fit:contain!important}
 .pimg{position:relative}
 .pimg:not(.row)>img{position:absolute;inset:0;width:100%;height:100%}
+
+.price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price .mrp{color:var(--muted);font-size:1rem;text-decoration:line-through;text-decoration-color:#c0392b;display:none}
+.price .mrp.on{display:inline}
+.price .save{display:none;background:#c0392b;color:#fff;font-size:.72rem;font-weight:700;padding:3px 8px;border-radius:999px;align-self:center}
+.price .save.on{display:inline-block}
+.pricenote{text-align:center;color:var(--muted);font-size:.88rem;max-width:640px;margin:14px auto 0}
