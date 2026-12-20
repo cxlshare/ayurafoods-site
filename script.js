@@ -25,10 +25,31 @@ const io = new IntersectionObserver(es => es.forEach(e => {
 }), { threshold: .15 });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-// "Order on WhatsApp" buttons preselect the oil in the form
-document.querySelectorAll('.wa').forEach(b => b.addEventListener('click', () => {
-  document.getElementById('oilSelect').value = b.dataset.oil;
-}));
+// packaging toggle + live price on every product / combo card
+const PACK = { tin: 'Eco-Friendly Tin (plastic-free)', bottle: 'Budget-Friendly Plastic Bottle' };
+document.querySelectorAll('.product').forEach(card => {
+  const setMode = mode => {
+    card.dataset.mode = mode;
+    card.querySelectorAll('.pk-toggle button').forEach(b => b.classList.toggle('on', b.dataset.pack === mode));
+    card.querySelector('.amt').textContent = '₹' + (+card.dataset[mode]).toLocaleString('en-IN');
+  };
+  card.querySelectorAll('.pk-toggle button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.pack)));
+  setMode(card.dataset.tin ? 'tin' : 'bottle');
+  card.querySelector('.wa').addEventListener('click', () => {
+    document.getElementById('oilSelect').value = card.dataset.oil;
+    document.querySelector('[name=pack]').value = PACK[card.dataset.mode];
+    syncPack();
+  });
+});
+
+// coconut oil is bottle-only: disable the tin option in the form
+function syncPack() {
+  const oil = document.getElementById('oilSelect').value, pack = document.querySelector('[name=pack]');
+  const tin = [...pack.options].find(o => o.value === PACK.tin);
+  tin.disabled = oil === 'Coconut Oil';
+  if (tin.disabled && pack.value === PACK.tin) pack.value = PACK.bottle;
+}
+document.getElementById('oilSelect').addEventListener('change', syncPack);
 
 // order form -> WhatsApp
 document.getElementById('orderForm').addEventListener('submit', e => {

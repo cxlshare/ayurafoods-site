@@ -133,15 +133,40 @@ h1,h2,h3,.num{font-family:"Playfair Display",serif}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 
-/* coconut tin illustration */
-.pimg.coco{background:linear-gradient(180deg,#f7ead5,#efe3cb)}
-.tin{width:46%;min-width:110px;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 14px 14px rgba(40,30,15,.3))}
-.tin-cap{width:36%;height:16px;background:#185a3d;border-radius:5px 5px 0 0}
-.tin-body{width:100%;background:#fffaf0;border:3px solid var(--gold);border-radius:8px;text-align:center;padding:8px 4px 0;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:2px}
-.tin-body img{width:70%}
-.tin-t1{font:700 .82rem/1 "DM Sans",sans-serif;color:var(--maroon);letter-spacing:.03em}
-.tin-t2{font:700 .72rem/1 "DM Sans",sans-serif;color:#c0392b}
-.tin-pill{background:var(--green);color:#fff;font-size:.38rem;font-weight:700;padding:2px 5px;border-radius:2px;margin-top:3px}
-.tin-nut{font-size:2.2rem;line-height:1.2}
-.tin-band{align-self:stretch;background:var(--green);color:#fff;font-size:.38rem;padding:6px 2px;margin-top:2px}
-.bottle-svg{width:46px;height:84px}
+
+/* packaging toggle, prices, combos */
+.pimg{background:#fff}
+.pimg img.img-bottle{object-fit:contain;padding:10px}
+.product .img-bottle{display:none}
+.product[data-mode=bottle] .img-tin{display:none}
+.product[data-mode=bottle] .img-bottle{display:block}
+.pimg.row{aspect-ratio:auto;height:210px;display:flex;justify-content:center;align-items:center;gap:6px;padding:8px;background:linear-gradient(180deg,#fff,#f7ead5)}
+.pimg.row img{height:100%;width:auto;max-width:48%;object-fit:contain;padding:0}
+.combo[data-mode=bottle] .pimg.row img.img-bottle{padding:0}
+.pk-toggle{display:inline-flex;border:1px solid var(--green);border-radius:999px;overflow:hidden;align-self:flex-start;margin-top:6px}
+.pk-toggle button{border:0;background:transparent;color:var(--green);padding:6px 14px;font:inherit;font-weight:700;font-size:.82rem;cursor:pointer}
+.pk-toggle button.on{background:var(--green);color:#fff}
+.pk-toggle button:disabled{opacity:.35;cursor:not-allowed}
+.price{margin-top:4px}.price .amt{font-family:"Playfair Display",serif;font-size:1.9rem;color:var(--maroon)}.price small{color:var(--muted)}
+.delivery{text-align:center;margin:36px auto 0;padding:14px 20px;background:#e3f1d9;border:1px solid #c7e0b6;max-width:640px;font-size:1.05rem;color:var(--deep)}
+.combo-title{margin-top:80px}
+.combo h3{font-size:1.2rem}
+.pack-icon{height:150px;display:flex;align-items:center}
+.pack-img{height:150px;width:auto;object-fit:contain}
+.pack-img.tinimg{width:130px;height:150px;object-fit:cover;border-radius:6px}
+.pricetable{max-width:620px;margin:56px auto 0;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);padding:26px}
+.pricetable h3{color:var(--deep);text-align:center;margin-bottom:12px}
+.pricetable table{width:100%;border-collapse:collapse}
+.pricetable th{background:var(--green);color:#fff;padding:10px;font-size:.85rem}
+.pricetable td{padding:10px;border-bottom:1px solid var(--line);text-align:center}
+.pricetable td:first-child{text-align:left;font-weight:600;color:var(--deep)}
+.pricetable td:not(:first-child){color:var(--maroon);font-weight:700}
+.pricetable p{text-align:center;margin-top:12px;color:var(--green);font-weight:600}
+.social{margin-top:10px}
+
+.product .pimg img.img-bottle,.product .pimg img.img-tin{object-fit:contain}
+.product .pimg img.img-tin:not(.x){object-fit:cover}
+.product:hover .pimg img.img-bottle{transform:none}
+.pimg.row img{flex:1 1 0;min-width:0;max-width:none;height:100%;object-fit:contain!important}
+.pimg{position:relative}
+.pimg:not(.row)>img{position:absolute;inset:0;width:100%;height:100%}
