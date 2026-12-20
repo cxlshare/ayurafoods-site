@@ -147,6 +147,23 @@ form.addEventListener('submit', e => {
   open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
 });
 
+// feedback -> WhatsApp
+const fbForm = document.getElementById('feedbackForm'), fbErr = document.getElementById('fbErr'), rateHint = document.getElementById('rateHint');
+const WORDS = { 1: 'Poor', 2: 'Fair', 3: 'Good', 4: 'Very good', 5: 'Excellent' };
+fbForm.addEventListener('change', e => { if (e.target.name === 'rating') rateHint.textContent = e.target.value + ' / 5 – ' + WORDS[e.target.value]; });
+fbForm.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(fbForm));
+  if (!f.rating) { fbErr.textContent = 'Please tap a star to rate us.'; return; }
+  if (!f.fname.trim()) { fbErr.textContent = 'Please enter your name.'; fbForm.fname.focus(); return; }
+  if (!f.ftext.trim()) { fbErr.textContent = 'Please write a few words of feedback.'; fbForm.ftext.focus(); return; }
+  fbErr.textContent = '';
+  const msg = `Feedback for Ayura Foods\nRating: ${'★'.repeat(+f.rating)}${'☆'.repeat(5 - f.rating)} (${f.rating}/5)\n`
+    + (f.foil ? `Product: ${f.foil}\n` : '') + `\n"${f.ftext.trim()}"\n\n– ${f.fname.trim()}` + (f.fcity.trim() ? `, ${f.fcity.trim()}` : '')
+    + `\n\n${f.share ? '✔ You may show my feedback on the website.' : '✖ Please keep my feedback private.'}`;
+  open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+});
+
 document.getElementById('yr').textContent = new Date().getFullYear();
 
 // share customer's location -> Google Maps link added to the WhatsApp message

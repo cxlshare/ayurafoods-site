@@ -243,3 +243,21 @@ h1,h2,h3,.num{font-family:"Playfair Display",serif}
 .fl.petal{width:var(--s);height:calc(var(--s)*1.5);background:linear-gradient(135deg,#f7d046,#e0a106);border-radius:50% 50% 50% 50%/80% 80% 20% 20%}
 @keyframes drift{0%,100%{translate:0 0;rotate:0deg}50%{translate:18px -26px;rotate:28deg}}
 @media(max-width:900px){.fl{opacity:.25}}
+
+/* social icons */
+.socials{display:flex;gap:12px;margin-top:14px}
+.soc{width:42px;height:42px;border-radius:50%;background:#fff;display:grid;place-items:center;transition:.25s}
+.soc svg{width:22px;height:22px}.soc:hover{transform:translateY(-4px) scale(1.08);box-shadow:0 8px 18px rgba(0,0,0,.4)}
+/* feedback */
+.fbform{max-width:640px;margin:auto;display:grid;gap:14px;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);padding:30px;text-align:left}
+.fbform input,.fbform select,.fbform textarea{padding:14px 16px;border:1px solid var(--line);border-radius:4px;font:inherit;background:var(--paper);width:100%}
+.two-in{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stars{display:flex;flex-direction:row-reverse;justify-content:center;gap:4px}
+.stars input{position:absolute;opacity:0;pointer-events:none}
+.stars label{font-size:2.6rem;line-height:1;color:#d8ccb4;cursor:pointer;transition:.15s}
+.stars label:hover,.stars label:hover~label,.stars input:checked~label{color:var(--gold)}
+.stars input:focus-visible+label{outline:2px solid var(--green);outline-offset:2px}
+.rate-hint{text-align:center;color:var(--muted);font-size:.9rem;margin-top:-6px}
+.consent{display:flex;gap:10px;align-items:center;font-size:.88rem;color:var(--muted)}.consent input{width:auto}
+.form-err.dark{color:#b03a2e}
+@media(max-width:560px){.two-in{grid-template-columns:1fr}}
