@@ -187,3 +187,10 @@ h1,h2,h3,.num{font-family:"Playfair Display",serif}
 .loc-status{font-size:.85rem;opacity:.85}
 .loc-status.ok{color:#bff0c6;opacity:1;font-weight:600}
 .loc-status.err{color:#ffd2c9;opacity:1}
+
+.qty-label{display:flex;align-items:center;justify-content:space-between;gap:14px;color:#fff;font-weight:600}
+.qty-label input{width:110px}
+.summary{background:rgba(255,255,255,.1);border:1px dashed rgba(255,255,255,.45);border-radius:6px;padding:14px 16px;font-size:.95rem}
+.summary .row{display:flex;justify-content:space-between;gap:10px}
+.summary .total{margin-top:6px;padding-top:8px;border-top:1px solid rgba(255,255,255,.3);font-size:1.15rem;font-weight:700;color:var(--gold)}
+.summary s{opacity:.7}.summary .sv{color:#bff0c6;font-weight:600}.summary small{display:block;margin-top:6px;opacity:.8}

@@ -278,7 +278,7 @@
         <option value="Eco-Friendly Tin (plastic-free)">Eco-Friendly Tin (plastic-free)</option>
         <option>Budget-Friendly Plastic Bottle</option>
       </select>
-      <input name="qty" placeholder="Quantity (e.g. 2 x 1 L)" required>
+      <label class="qty-label">Number of packs <input name="qty" id="qty" type="number" min="1" max="99" value="1" inputmode="numeric" required></label>
       <input name="city" placeholder="Delivery city / country">
       <textarea name="address" rows="2" placeholder="Full delivery address (optional)"></textarea>
       <div class="loc">
@@ -286,6 +286,7 @@
         <span id="locStatus" class="loc-status">Optional – adds a Google Maps pin to your WhatsApp order.</span>
       </div>
       <input type="hidden" name="maplink" id="mapLink">
+      <div class="summary" id="summary" aria-live="polite">Choose an oil and packaging to see your total.</div>
       <button class="btn gold" type="submit">Send Order on WhatsApp</button>
     </form>
     <p class="call reveal">Or call / WhatsApp: <a href="https://wa.me/918125006716">+91 8125006716</a></p>

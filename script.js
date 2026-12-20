@@ -56,15 +56,46 @@ function syncPack() {
 }
 document.getElementById('oilSelect').addEventListener('change', syncPack);
 
+// ---- order summary with live total ----
+const PRICES = {};
+document.querySelectorAll('.product').forEach(c => {
+  PRICES[c.dataset.oil] = { tin: +c.dataset.tin || 0, bottle: +c.dataset.bottle || 0,
+    mrpTin: +c.dataset.mrpTin || 0, mrpBottle: +c.dataset.mrpBottle || 0,
+    unit: c.querySelector('.price small').textContent.replace(/^\/\s*/, '') };
+});
+const form = document.getElementById('orderForm'), summary = document.getElementById('summary');
+const inr = n => '₹' + n.toLocaleString('en-IN');
+function calc() {
+  const oil = form.oil.value, pack = form.pack.value, qty = Math.max(1, Math.min(99, parseInt(form.qty.value) || 1));
+  const p = PRICES[oil]; if (!p || !pack) return null;
+  const mode = pack === PACK.tin ? 'tin' : 'bottle';
+  const price = p[mode], mrp = mode === 'tin' ? p.mrpTin : p.mrpBottle;
+  if (!price) return null;
+  return { oil, pack, qty, unit: p.unit, price, mrp, total: price * qty, mrpTotal: mrp * qty };
+}
+function renderSummary() {
+  const r = calc();
+  if (!r) { summary.textContent = 'Choose an oil and packaging to see your total.'; return; }
+  const save = r.mrp > r.price ? `<div class="row sv"><span>You save</span><span>${inr(r.mrpTotal - r.total)}</span></div>` : '';
+  summary.innerHTML = `<div class="row"><span>${r.oil} (${r.unit.replace('for ','')}) × ${r.qty}</span><span>${r.mrp > r.price ? '<s>' + inr(r.mrpTotal) + '</s> ' : ''}${inr(r.total)}</span></div>${save}
+    <div class="row total"><span>Estimated total</span><span>${inr(r.total)}</span></div>
+    <small>Prices may vary as per market. Final amount is confirmed on WhatsApp.</small>`;
+}
+['oil', 'pack', 'qty'].forEach(n => form[n].addEventListener('input', renderSummary));
+form.oil.addEventListener('change', () => { syncPack(); renderSummary(); });
+document.querySelectorAll('.wa').forEach(b => b.addEventListener('click', () => setTimeout(renderSummary, 0)));
+renderSummary();
+
 // order form -> WhatsApp
-document.getElementById('orderForm').addEventListener('submit', e => {
+form.addEventListener('submit', e => {
   e.preventDefault();
-  const f = Object.fromEntries(new FormData(e.target));
-  const msg = `Hello Ayura Foods, I'm ${f.name}. I'd like to order ${f.qty} of ${f.oil} in ${f.pack}.`
-    + (f.city ? ` Delivery: ${f.city}.` : '')
+  const f = Object.fromEntries(new FormData(e.target)), r = calc();
+  const msg = `Hello Ayura Foods, I'm ${f.name}.\nOrder: ${f.qty} x ${f.oil} (${r ? r.unit.replace('for ', '') : ''}) in ${f.pack}.`
+    + (r ? `\nEstimated total: ${inr(r.total)} (${inr(r.price)} each${r.mrp > r.price ? ', MRP ' + inr(r.mrp) : ''})` : '')
+    + (f.city ? `\nDelivery: ${f.city}` : '')
     + (f.address ? `\nAddress: ${f.address}` : '')
     + (f.maplink ? `\nMy location: ${f.maplink}` : '')
-    + `\nPlease share price and availability.`;
+    + `\nPlease confirm availability and final price.`;
   open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
 });
 
