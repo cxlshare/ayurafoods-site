@@ -179,3 +179,11 @@ h1,h2,h3,.num{font-family:"Playfair Display",serif}
 .pricenote{text-align:center;color:var(--muted);font-size:.88rem;max-width:640px;margin:14px auto 0}
 
 .pricetable s{color:var(--muted);font-weight:400;text-decoration-color:#c0392b}.pricetable h3 small{display:block;font:400 .78rem "DM Sans",sans-serif;color:var(--muted);margin-top:2px}
+
+.form textarea{padding:14px 16px;border:0;border-radius:4px;font:inherit;resize:vertical}
+.loc{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.btn.outline-light{background:transparent;border-color:#fff;color:#fff}
+.btn.outline-light:hover{box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.loc-status{font-size:.85rem;opacity:.85}
+.loc-status.ok{color:#bff0c6;opacity:1;font-weight:600}
+.loc-status.err{color:#ffd2c9;opacity:1}

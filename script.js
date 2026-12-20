@@ -60,8 +60,27 @@ document.getElementById('oilSelect').addEventListener('change', syncPack);
 document.getElementById('orderForm').addEventListener('submit', e => {
   e.preventDefault();
   const f = Object.fromEntries(new FormData(e.target));
-  const msg = `Hello Ayura Foods, I'm ${f.name}. I'd like to order ${f.qty} of ${f.oil} in ${f.pack}.` + (f.city ? ` Delivery: ${f.city}.` : '') + ` Please share price and availability.`;
+  const msg = `Hello Ayura Foods, I'm ${f.name}. I'd like to order ${f.qty} of ${f.oil} in ${f.pack}.`
+    + (f.city ? ` Delivery: ${f.city}.` : '')
+    + (f.address ? `\nAddress: ${f.address}` : '')
+    + (f.maplink ? `\nMy location: ${f.maplink}` : '')
+    + `\nPlease share price and availability.`;
   open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
 });
 
 document.getElementById('yr').textContent = new Date().getFullYear();
+
+// share customer's location -> Google Maps link added to the WhatsApp message
+const locBtn = document.getElementById('locBtn'), locStatus = document.getElementById('locStatus'), mapLink = document.getElementById('mapLink');
+locBtn.addEventListener('click', () => {
+  if (!navigator.geolocation) { locStatus.className = 'loc-status err'; locStatus.textContent = 'Location is not supported on this device. Please type your address instead.'; return; }
+  locStatus.className = 'loc-status'; locStatus.textContent = 'Getting your location…';
+  navigator.geolocation.getCurrentPosition(pos => {
+    const { latitude, longitude } = pos.coords;
+    mapLink.value = `https://www.google.com/maps?q=${latitude.toFixed(6)},${longitude.toFixed(6)}`;
+    locStatus.className = 'loc-status ok'; locStatus.textContent = '✔ Location added – it will be included in your WhatsApp order.';
+    locBtn.textContent = '📍 Update my location';
+  }, () => {
+    locStatus.className = 'loc-status err'; locStatus.textContent = 'Could not get your location (permission denied?). Please type your address instead.';
+  }, { enableHighAccuracy: true, timeout: 15000 });
+});

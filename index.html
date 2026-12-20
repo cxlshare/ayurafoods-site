@@ -280,6 +280,12 @@
       </select>
       <input name="qty" placeholder="Quantity (e.g. 2 x 1 L)" required>
       <input name="city" placeholder="Delivery city / country">
+      <textarea name="address" rows="2" placeholder="Full delivery address (optional)"></textarea>
+      <div class="loc">
+        <button type="button" class="btn outline-light" id="locBtn">📍 Share my location</button>
+        <span id="locStatus" class="loc-status">Optional – adds a Google Maps pin to your WhatsApp order.</span>
+      </div>
+      <input type="hidden" name="maplink" id="mapLink">
       <button class="btn gold" type="submit">Send Order on WhatsApp</button>
     </form>
     <p class="call reveal">Or call / WhatsApp: <a href="https://wa.me/918125006716">+91 8125006716</a></p>
