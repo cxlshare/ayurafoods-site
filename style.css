@@ -303,3 +303,10 @@ h1,h2,h3,.num{font-family:"Playfair Display",serif}
 .footer .muted{opacity:.8}.footer .copy{color:var(--muted);opacity:1}
 .soc{border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .mappin{color:var(--green)!important}
+
+/* no cropped images */
+.pack-img.tinimg{width:auto;height:150px;object-fit:contain;border-radius:0;background:none}
+.gallery figure{aspect-ratio:16/9}
+.gallery img.contain{object-fit:contain;background:#12231a}
+@media(max-width:560px){.float-wa{padding:9px 14px;font-size:.85rem;right:12px;bottom:12px}}
+.pack-img{mix-blend-mode:multiply}
