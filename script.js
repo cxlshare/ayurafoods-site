@@ -108,7 +108,7 @@ function render() {
   });
   const ls = lines(), total = ls.reduce((a, l) => a + l.total, 0), mrpTotal = ls.reduce((a, l) => a + l.mrpTotal, 0);
   const packs = ls.reduce((a, l) => a + l.q, 0);
-  if (!ls.length) { summary.innerHTML = '<span class="empty">No items yet – tap <b>+</b> above to add oils.</span>'; cartBar.hidden = true; return; }
+  if (!ls.length) { summary.innerHTML = '<span class="empty">No items yet – use <b>+</b> above to add oils.</span>'; cartBar.hidden = true; return; }
   summary.innerHTML = ls.map(l => `<div class="row"><span>${l.q} × ${l.it.oil} (${l.it.unit}) – ${LABEL[l.m]}</span><span>${fmt(l.total)}</span></div>`).join('')
     + (mrpTotal > total ? `<div class="row sv"><span>You save (vs MRP)</span><span>${fmt(mrpTotal - total)}</span></div>` : '')
     + `<div class="row total"><span>Estimated total (${packs} pack${packs > 1 ? 's' : ''})</span><span>${fmt(total)}</span></div>
@@ -156,11 +156,11 @@ fbForm.addEventListener('submit', e => {
   const f = Object.fromEntries(new FormData(fbForm));
   if (!f.rating) { fbErr.textContent = 'Please tap a star to rate us.'; return; }
   if (!f.fname.trim()) { fbErr.textContent = 'Please enter your name.'; fbForm.fname.focus(); return; }
-  if (!f.ftext.trim()) { fbErr.textContent = 'Please write a few words of feedback.'; fbForm.ftext.focus(); return; }
+  if (!f.ftext.trim()) { fbErr.textContent = 'Please write a few words about your experience.'; fbForm.ftext.focus(); return; }
   fbErr.textContent = '';
-  const msg = `Feedback for Ayura Foods\nRating: ${'★'.repeat(+f.rating)}${'☆'.repeat(5 - f.rating)} (${f.rating}/5)\n`
+  const msg = `Testimonial for Ayura Foods\nRating: ${'★'.repeat(+f.rating)}${'☆'.repeat(5 - f.rating)} (${f.rating}/5)\n`
     + (f.foil ? `Product: ${f.foil}\n` : '') + `\n"${f.ftext.trim()}"\n\n– ${f.fname.trim()}` + (f.fcity.trim() ? `, ${f.fcity.trim()}` : '')
-    + `\n\n${f.share ? '✔ You may show my feedback on the website.' : '✖ Please keep my feedback private.'}`;
+    + `\n\n${f.share ? '✔ You may show my testimonial on the website.' : '✖ Please keep my testimonial private.'}`;
   open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
 });
 
@@ -186,9 +186,8 @@ function renderReviews(list) {
   const box = document.getElementById('reviewList');
   const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   if (!list.length) {
-    box.innerHTML = `<article class="rv invite"><div class="big">💚</div><b>Be one of our first reviewers</b>
-      <q>Tried an Ayura oil? Tell us how it was – we read every message and share the best feedback here.</q>
-      <a class="btn green" href="#feedback">Share your feedback</a></article>`;
+    box.innerHTML = `<article class="rv invite"><div class="big">💚</div><b>Be one of our first testimonials</b>
+      <q>Tried an Ayura oil? Tell us how it was – we read every message and share the best testimonials here.</q></article>`;
     return;
   }
   box.innerHTML = list.map(r => {
@@ -198,3 +197,23 @@ function renderReviews(list) {
   }).join('');
 }
 renderReviews(window.AYURA_REVIEWS || []);
+
+// gallery: videos play (muted) while on screen; tap a tile to view larger
+(function () {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const vids = document.querySelectorAll('.gv video');
+  if (!reduce) {
+    const vio = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: .4 });
+    vids.forEach(v => vio.observe(v));
+  }
+  const lb = document.createElement('div'); lb.className = 'lightbox'; lb.innerHTML = '<button aria-label="Close">×</button><div class="lb-body"></div>';
+  document.body.appendChild(lb);
+  const body = lb.querySelector('.lb-body'), close = () => { lb.classList.remove('open'); body.innerHTML = ''; };
+  lb.addEventListener('click', e => { if (e.target === lb || e.target.tagName === 'BUTTON') close(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  document.querySelectorAll('.gallery figure').forEach(f => f.addEventListener('click', () => {
+    const v = f.querySelector('video'), i = f.querySelector('img');
+    body.innerHTML = v ? `<video src="${v.querySelector('source').src}" controls autoplay loop playsinline muted></video>` : `<img src="${i.src}" alt="${i.alt}">`;
+    lb.classList.add('open');
+  }));
+})();
