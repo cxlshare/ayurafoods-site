@@ -292,3 +292,14 @@ h1,h2,h3,.num{font-family:"Playfair Display",serif}
 @media(max-width:560px){.qrbox{flex-direction:column;text-align:center}}
 .mappin{color:var(--gold);font-weight:600}
 .video-sec .section-title h2 span{color:var(--gold)}
+
+/* real tin photos fit inside the card; light footer so the logo blends */
+.product .pimg img.img-tin,.product .pimg img.img-bottle{object-fit:contain!important}
+.pimg.row img.img-tin{object-fit:contain!important}
+.logo img{width:150px;height:auto}
+.footer{background:var(--paper);color:var(--text);border-top:1px solid var(--line)}
+.footer h4{color:var(--deep)}.footer a:hover{color:var(--maroon)}
+.flogo{width:150px;background:none;padding:0;border-radius:0;margin-bottom:10px}
+.footer .muted{opacity:.8}.footer .copy{color:var(--muted);opacity:1}
+.soc{border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.mappin{color:var(--green)!important}
