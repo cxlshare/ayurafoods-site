@@ -140,7 +140,7 @@ h1,h2,h3,.num{font-family:"Playfair Display",serif}
 .product .img-bottle{display:none}
 .product[data-mode=bottle] .img-tin{display:none}
 .product[data-mode=bottle] .img-bottle{display:block}
-.pimg.row{aspect-ratio:auto;height:210px;display:flex;justify-content:center;align-items:center;gap:6px;padding:8px;background:linear-gradient(180deg,#fff,#f7ead5)}
+.pimg.row{aspect-ratio:auto;height:210px;display:flex;justify-content:center;align-items:center;gap:6px;padding:8px;background:#fff}
 .pimg.row img{height:100%;width:auto;max-width:48%;object-fit:contain;padding:0}
 .combo[data-mode=bottle] .pimg.row img.img-bottle{padding:0}
 .pk-toggle{display:inline-flex;border:1px solid var(--green);border-radius:999px;overflow:hidden;align-self:flex-start;margin-top:6px}
