@@ -39,11 +39,6 @@ document.querySelectorAll('.product').forEach(card => {
   };
   card.querySelectorAll('.pk-toggle button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.pack)));
   setMode(card.dataset.tin ? 'tin' : 'bottle');
-  card.querySelector('.wa').addEventListener('click', () => {
-    const mode = card.dataset.mode;
-    add(card.dataset.oil, mode, 1);
-    toast(`Added ${card.dataset.oil} (${mode === 'tin' ? 'Tin' : 'Bottle'}) to your order`);
-  });
 });
 
 // ---------- multi-item order ----------
