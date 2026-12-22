@@ -55,7 +55,7 @@ const cart = {};                 // "oil|mode" -> qty
 document.querySelectorAll('.product').forEach(c => items.push({
   oil: c.dataset.oil, combo: c.classList.contains('combo'),
   unit: c.querySelector('.price small').textContent.replace(/^\/\s*/, '').replace('for ', ''),
-  img: c.querySelector('img.img-bottle').src,
+  imgs: { tin: [...c.querySelectorAll('img.img-tin')].map(i => i.src), bottle: [...c.querySelectorAll('img.img-bottle')].map(i => i.src) },
   tin: +c.dataset.tin || 0, bottle: +c.dataset.bottle || 0,
   mrpTin: +c.dataset.mrpTin || 0, mrpBottle: +c.dataset.mrpBottle || 0
 }));
@@ -67,10 +67,14 @@ function buildRows() {
   let html = '', last = null;
   items.forEach(it => {
     if (it.combo !== last) { html += `<div class="og">${it.combo ? 'COMBO PACKS' : 'SINGLE OILS'}</div>`; last = it.combo; }
-    html += `<div class="oi${it.combo ? ' combo-row' : ''}"><img src="${it.img}" alt="" loading="lazy"><div><b>${it.oil}</b><small>${it.unit}</small>`;
+    html += `<div class="oi${it.combo ? ' combo-row' : ''}"><div class="oi-h"><b>${it.oil.replace(/^Combo: /, "")}</b><small>${it.unit}</small></div><div class="oi-packs">`;
     ['tin', 'bottle'].forEach(m => {
       const p = it[m], mrp = it[m === 'tin' ? 'mrpTin' : 'mrpBottle'];
-      html += `<div class="oi-line${p ? '' : ' na'}" data-oil="${it.oil}" data-mode="${m}"><span>${MODES[m]}</span><span class="pr">${p ? (mrp > p ? `<s>${fmt(mrp)}</s>` : '') + `<b>${fmt(p)}</b>` : 'Not available'}</span>
+      const pics = p ? it.imgs[m].map(u => `<img src="${u}" alt="" loading="lazy">`).join('') : '';
+      html += `<div class="oi-line${p ? '' : ' na'}" data-oil="${it.oil}" data-mode="${m}">
+        <div class="oi-pics">${pics || '<span class="nopack">Not available</span>'}</div>
+        <div class="oi-pk">${MODES[m]}</div>
+        <div class="pr">${p ? (mrp > p ? `<s>${fmt(mrp)}</s>` : '') + `<b>${fmt(p)}</b>` : '&nbsp;'}</div>
         <span class="stepper"><button type="button" data-d="-1" aria-label="Remove one" disabled>−</button><span class="q">0</span><button type="button" data-d="1" aria-label="Add one"${p ? '' : ' disabled'}>+</button></span></div>`;
     });
     html += '</div></div>';
